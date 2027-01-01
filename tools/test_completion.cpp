@@ -81,6 +81,8 @@ int wmain(int argc, wchar_t** argv) {
     Check(CleanCorrection(L"修正：你好", L"你号", 20) == L"你好", "proofread strips label prefix");
     Check(CleanCorrection(L"今天天气不错", L"今天天气不错", 30).empty(), "proofread unchanged -> no suggestion");
     Check(CleanCorrection(L"一二三四五六七八九十", L"一", 5).empty(), "proofread runaway output rejected");
+    Check(CleanCorrection(L"我明天去", L"我明天去核算检测", 30).empty(), "proofread truncated output rejected");
+    Check(CleanCorrection(L"抱歉，我无法完成", L"我明天去核算检测", 30).empty(), "proofread refusal rejected");
     {
         AiConfig pc; pc.model = L"m";
         const std::string preq = BuildOpenAiProofreadJson(pc, L"我明天去核算检测");

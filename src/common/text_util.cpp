@@ -38,3 +38,24 @@ bool IsLowerAsciiPinyin(const std::wstring& s) {
     for (wchar_t c : s) if (c < L'a' || c > L'z') return false;
     return true;
 }
+
+CorrectionEdit ComputeCorrectionEdit(const std::wstring& raw, size_t maxUnits) {
+    CorrectionEdit out;
+    if (raw.size() < 2) return out;
+    size_t start = (maxUnits > 0 && raw.size() > maxUnits) ? raw.size() - maxUnits : 0;
+    // Keep a whole surrogate pair at the left edge instead of leaving a lone low surrogate.
+    if (start > 0 && raw[start] >= 0xDC00 && raw[start] <= 0xDFFF &&
+        raw[start - 1] >= 0xD800 && raw[start - 1] <= 0xDBFF) {
+        --start;
+    }
+    auto ws = [](wchar_t ch) { return ch == L' ' || ch == L'\t' || ch == L'\r' || ch == L'\n' || ch == 0x3000; };
+    size_t a = start, b = raw.size();
+    while (a < b && ws(raw[a])) ++a;
+    while (b > a && ws(raw[b - 1])) --b;
+    if (b - a < 2) return out;
+    out.text = raw.substr(a, b - a);
+    out.trailingWs = raw.size() - b;
+    out.replaceBack = raw.size() - a;
+    out.ok = true;
+    return out;
+}

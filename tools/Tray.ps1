@@ -45,7 +45,7 @@ function Set-CfgKey([string]$key, [string]$value) {
         if ($cfgLock) { if ($cfgLocked) { try { $cfgLock.ReleaseMutex() } catch { } }; $cfgLock.Dispose() }
     }
 }
-function Get-AiEnabled { $m = Read-CfgMap; return (-not (@('0','false','off') -contains ([string]$m['ai_enabled']).ToLower())) }
+function Get-AiEnabled { $m = Read-CfgMap; $v = ([string]$m['ai_enabled']).Trim().ToLower(); return (@('1','true','yes','on') -contains $v) }
 function Get-AutoOn { $v = (Get-ItemProperty -Path $runKey -Name 'TsfIMETrayPS' -ErrorAction SilentlyContinue); return ($null -ne $v) }
 function Set-Auto([bool]$on) {
     if ($on) {

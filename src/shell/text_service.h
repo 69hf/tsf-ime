@@ -103,14 +103,17 @@ private:
 
     void ScheduleSuggestion();
     void OnIdleTimer();
-    void RequestSuggestion(const std::wstring& context, const RECT& caret, bool correction = false, size_t replaceChars = 0);
+    void RequestSuggestion(const std::wstring& context, const RECT& caret, bool correction = false, size_t replaceChars = 0,
+        size_t trailingWs = 0, const std::wstring& original = std::wstring());
     void RequestCorrection(ITfContext* ctx);
     void OnSuggestionResult(UINT64 seq, const std::wstring& text);
     void OnSuggestionMailbox();
-    void ShowSuggestion(const std::wstring& text, const RECT& caret, bool correction = false, size_t replaceChars = 0);
+    void ShowSuggestion(const std::wstring& text, const RECT& caret, bool correction = false, size_t replaceChars = 0,
+        size_t trailingWs = 0, const std::wstring& original = std::wstring());
     void HideSuggestion();
     void AcceptSuggestion(ITfContext* ctx);
-    bool CaptureContext(ITfContext* ctx, std::wstring& outContext, RECT& outCaret, bool& outCaretOk);
+    bool CaptureContext(ITfContext* ctx, std::wstring& outContext, RECT& outCaret, bool& outCaretOk,
+        std::wstring* outRawContext = nullptr, bool* outUsedTypedBuffer = nullptr);
     bool Win32ContextFallback(std::wstring& outContext, RECT& outCaret);
     void BufferAppend(const std::wstring& s);
     void BufferBackspace();
@@ -163,8 +166,12 @@ private:
     bool suggestionVisible_ = false;
     bool suggestionIsCorrection_ = false;
     size_t suggestionReplaceChars_ = 0;
+    size_t suggestionTrailingWs_ = 0;
+    std::wstring suggestionOriginal_;
     bool pendingCorrection_ = false;
     size_t pendingCorrectionChars_ = 0;
+    size_t pendingTrailingWs_ = 0;
+    std::wstring pendingOriginal_;
     HWND msgWnd_ = nullptr;
     UINT64 requestSeq_ = 0;
     // AI result hand-off from worker threads without passing heap pointers through window messages
@@ -179,7 +186,7 @@ private:
     bool chineseMode_ = true;   // false = English mode: keys pass through to the app
     bool shiftDown_ = false;    // we are tracking a Shift press (see Decide / OnKeyUp)
     bool shiftUsed_ = false;    // another key was pressed while Shift was down -> not a tap
-    bool debugLog_ = true;
+    bool debugLog_ = false;
     std::wstring logPath_;
     std::wstring typedBuffer_;   // text typed in the current context; fallback context when TSF/Win32 can't read the document
     UINT lastPassVk_ = 0;

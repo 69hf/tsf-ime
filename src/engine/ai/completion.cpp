@@ -65,16 +65,22 @@ bool RequestContinuation(const AiConfig& cfg, const std::wstring& context, std::
 
 bool RequestCorrection(const AiConfig& cfg, const std::wstring& context, std::wstring& outCorrection, std::wstring& error) {
     outCorrection.clear();
+    // Proofreading may need to echo the full passage. Default continuation limits (64 tokens) are
+    // too small for an 80-character correction and can cause silent truncation.
+    AiConfig effective = cfg;
+    const int wantedTokens = (int)(context.size() * 2 + 32);
+    if (effective.maxTokens < wantedTokens) effective.maxTokens = wantedTokens;
+    if (effective.maxTokens > 256) effective.maxTokens = 256;
     std::string body;
     std::wstring url = cfg.endpoint;
     std::wstring headers;
     const std::wstring proto = ToLowerAscii(cfg.protocol);
     if (proto == L"ollama") {
         if (!cfg.apiKey.empty()) headers = L"Authorization: Bearer " + cfg.apiKey + L"\r\n";
-        body = BuildOllamaProofreadJson(cfg, context);
+        body = BuildOllamaProofreadJson(effective, context);
     } else if (proto == L"anthropic") {
         headers = L"x-api-key: " + cfg.apiKey + L"\r\nanthropic-version: 2023-06-01\r\n";
-        body = BuildAnthropicProofreadJson(cfg, context);
+        body = BuildAnthropicProofreadJson(effective, context);
     } else if (proto == L"gemini") {
         const size_t mp = url.find(L"{model}");
         if (mp != std::wstring::npos) url.replace(mp, 7, cfg.model);
@@ -82,11 +88,11 @@ bool RequestCorrection(const AiConfig& cfg, const std::wstring& context, std::ws
             url += (url.find(L'?') == std::wstring::npos) ? L"?" : L"&";
             url += L"key=" + cfg.apiKey;
         }
-        body = BuildGeminiProofreadJson(cfg, context);
+        body = BuildGeminiProofreadJson(effective, context);
     } else {
         url = NormalizeOpenAiEndpoint(url);
         if (!cfg.apiKey.empty()) headers = L"Authorization: Bearer " + cfg.apiKey + L"\r\n";
-        body = BuildOpenAiProofreadJson(cfg, context);
+        body = BuildOpenAiProofreadJson(effective, context);
     }
     std::string response;
     if (!HttpPostJson(url, body, headers, cfg.timeoutMs, response, error)) return false;

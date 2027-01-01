@@ -228,7 +228,7 @@ function Load-All {
     $txtEndpoint.Text = Get-Cfg 'ai_endpoint' 'http://127.0.0.1:1234/v1/chat/completions'
     $cboModel.Text = Get-Cfg 'ai_model' ''
     $txtKey.Text = Get-Cfg 'ai_api_key' ''
-    $chkEnabled.Checked = ((Get-Cfg 'ai_enabled' '1') -ne '0')
+ $chkEnabled.Checked = ((Get-Cfg 'ai_enabled' '0') -eq '1')
     $chkEnglish.Checked = ((Get-Cfg 'english_candidates' '1') -ne '0')
     $chkTypo.Checked = ((Get-Cfg 'typo_candidates' '1') -ne '0')
     $numIdle.Value = Get-CfgInt 'ai_idle_ms' 700 150 5000
@@ -317,7 +317,7 @@ function Save-All {
             [void][System.Windows.Forms.MessageBox]::Show('启用 AI 续写时，接口地址和模型不能为空。', 'TsfIME 设置')
             return
         }
-        $dbg = Get-Cfg 'debug_log' '1'
+ $dbg = Get-Cfg 'debug_log' '0'
         $bufOnly = Get-Cfg 'ai_context_buffer_only' '0'
         $onOff = if ($chkEnabled.Checked) { '1' } else { '0' }
         $english = if ($chkEnglish.Checked) { '1' } else { '0' }

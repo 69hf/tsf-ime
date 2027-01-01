@@ -5,6 +5,7 @@
 #include <thread>
 #include <cstdarg>
 #include <cstdio>
+#include <cstring>
 #include <richedit.h>
 
 namespace {
@@ -1073,9 +1074,10 @@ void TextService::CommitRequest(ITfContext* ctx, int index) {
     const std::wstring word = c.word;
     const int consume = (std::min)(c.consume, (int)input_.size());
     const std::wstring remainder = input_.substr((size_t)consume);
-    // Learn what the user actually picked. Skip kind 1 (word longer than the typed pinyin is not
-    // its full spelling) and kind 3 (literal English/raw letters: keep them out of the user dict).
-    const std::wstring learnPinyin = (c.kind == 1 || c.kind == 3) ? std::wstring() : input_.substr(0, (size_t)consume);
+    // Learn what the user actually picked. Skip kind 1 (partial-prefix word), kind 3 (literal
+    // English/raw letters) and kind 4 (typo-corrected candidates): learning the mistyped pinyin
+    // would permanently pollute the user dictionary with the wrong spelling.
+    const std::wstring learnPinyin = (c.kind == 1 || c.kind == 3 || c.kind == 4) ? std::wstring() : input_.substr(0, (size_t)consume);
     DebugLog(L"Commit idx=%d word=%s consume=%d remainder=%d", index, word.c_str(), consume, (int)remainder.size());
     const uint64_t epoch = ++compositionEpoch_;
     RequestEdit(ctx, [this, ctx, word, remainder, learnPinyin, epoch](TfEditCookie ec) {
@@ -1447,10 +1449,13 @@ bool TextService::Win32ContextFallback(std::wstring& outContext, RECT& outCaret)
     return true;
 }
 
-bool TextService::CaptureContext(ITfContext* ctx, std::wstring& outContext, RECT& outCaret, bool& outCaretOk) {
+bool TextService::CaptureContext(ITfContext* ctx, std::wstring& outContext, RECT& outCaret, bool& outCaretOk,
+    std::wstring* outRawContext, bool* outUsedTypedBuffer) {
     outContext.clear();
     outCaret = {};
     outCaretOk = false;
+    if (outRawContext) outRawContext->clear();
+    if (outUsedTypedBuffer) *outUsedTypedBuffer = false;
     if (!ctx) return false;
     const LONG maxChars = (LONG)ai_.contextChars;
     auto* es = new EditSession(this, ctx, [&](TfEditCookie ec) {
@@ -1548,11 +1553,13 @@ bool TextService::CaptureContext(ITfContext* ctx, std::wstring& outContext, RECT
         if (maxChars > 0 && (LONG)b.size() > maxChars) b = b.substr(b.size() - (size_t)maxChars);
         if (b.size() >= 2) {
             outContext = b;
+            if (outUsedTypedBuffer) *outUsedTypedBuffer = true;
             DebugLog(L"TypedBuffer fallback got ctxLen=%zu", outContext.size());
         }
     } else if (!outContext.empty() && outContext.size() >= 2) {
         typedBuffer_ = outContext;
     }
+    if (outRawContext) *outRawContext = outContext;
     if (!outContext.empty()) {
         size_t a = 0, b = outContext.size();
         auto ws = [](wchar_t ch) { return ch == L' ' || ch == L'\t' || ch == L'\r' || ch == L'\n' || ch == 0x3000; };
@@ -1567,12 +1574,15 @@ bool TextService::CaptureContext(ITfContext* ctx, std::wstring& outContext, RECT
     return outContext.size() >= 2;
 }
 
-void TextService::RequestSuggestion(const std::wstring& context, const RECT& caret, bool correction, size_t replaceChars) {
+void TextService::RequestSuggestion(const std::wstring& context, const RECT& caret, bool correction, size_t replaceChars,
+    size_t trailingWs, const std::wstring& original) {
     if (!ai_.enabled || context.empty() || !msgWnd_) return;
     const UINT64 seq = ++requestSeq_;
     suggestionCaret_ = caret;
     pendingCorrection_ = correction;
     pendingCorrectionChars_ = replaceChars;
+    pendingTrailingWs_ = trailingWs;
+    pendingOriginal_ = original;
     DebugLog(L"AI request seq=%llu mode=%s ctxLen=%zu endpoint=%s", (unsigned long long)seq,
         correction ? L"correct" : L"continue", context.size(), ai_.endpoint.c_str());
     const HWND hwnd = msgWnd_;
@@ -1608,25 +1618,26 @@ void TextService::RequestSuggestion(const std::wstring& context, const RECT& car
     }
 }
 
-// F8: proofread the last up-to-80 UTF-16 units before the caret. The exact same tail is what
-// Tab will replace with the corrected text, so capture and replace lengths stay in sync.
+// F8: proofread up to the last 80 UTF-16 units before the caret. Trailing whitespace is kept
+// outside the replacement range; leading whitespace and a split emoji boundary are handled too.
+// Tab will verify the passage and caret are unchanged before replacing it.
 void TextService::RequestCorrection(ITfContext* ctx) {
     if (!ai_.enabled || !ctx) return;
-    std::wstring context;
+    std::wstring context, raw;
     RECT caret = {};
     bool caretOk = false;
-    CaptureContext(ctx, context, caret, caretOk);
-    if (context.size() > 80) context = context.substr(context.size() - 80);
-    // Do not start on a low surrogate (a split emoji) or on whitespace.
-    if (!context.empty() && context[0] >= 0xD800 && context[0] <= 0xDFFF) context.erase(context.begin());
-    size_t a = 0, b = context.size();
-    auto ws = [](wchar_t ch) { return ch == L' ' || ch == L'\t' || ch == L'\r' || ch == L'\n' || ch == 0x3000; };
-    while (a < b && ws(context[a])) ++a;
-    while (b > a && ws(context[b - 1])) --b;
-    context = context.substr(a, b - a);
-    if (context.size() < 2) return;
+    bool usedTypedBuffer = false;
+    CaptureContext(ctx, context, caret, caretOk, &raw, &usedTypedBuffer);
+    // A typed-buffer fallback is not guaranteed to equal the document text, and a missing caret
+    // rectangle makes it impossible to verify that Tab still targets the right place.
+    if (!caretOk || usedTypedBuffer || raw.size() < 2) {
+        DebugLog(L"Correction skipped caretOk=%d typedFallback=%d rawLen=%zu", caretOk ? 1 : 0, usedTypedBuffer ? 1 : 0, raw.size());
+        return;
+    }
+    const CorrectionEdit edit = ComputeCorrectionEdit(raw, 80);
+    if (!edit.ok) return;
     HideSuggestion();
-    RequestSuggestion(context, caret, true, context.size());
+    RequestSuggestion(edit.text, caret, true, edit.replaceBack, edit.trailingWs, edit.text);
 }
 void TextService::OnSuggestionMailbox() {
     if (!suggestionMailbox_) return;
@@ -1645,10 +1656,11 @@ void TextService::OnSuggestionResult(UINT64 seq, const std::wstring& text) {
     DebugLog(L"AI result seq=%llu current=%llu len=%zu", (unsigned long long)seq, (unsigned long long)requestSeq_, text.size());
     if (seq != requestSeq_ || text.empty() || !ai_.enabled) return;
     if (composition_ || suggestionVisible_) return;
-    ShowSuggestion(text, suggestionCaret_, pendingCorrection_, pendingCorrectionChars_);
+    ShowSuggestion(text, suggestionCaret_, pendingCorrection_, pendingCorrectionChars_, pendingTrailingWs_, pendingOriginal_);
 }
 
-void TextService::ShowSuggestion(const std::wstring& text, const RECT& caret, bool correction, size_t replaceChars) {
+void TextService::ShowSuggestion(const std::wstring& text, const RECT& caret, bool correction, size_t replaceChars,
+    size_t trailingWs, const std::wstring& original) {
     if (text.empty()) {
         HideSuggestion();
         return;
@@ -1658,6 +1670,8 @@ void TextService::ShowSuggestion(const std::wstring& text, const RECT& caret, bo
     suggestionVisible_ = true;
     suggestionIsCorrection_ = correction;
     suggestionReplaceChars_ = replaceChars;
+    suggestionTrailingWs_ = trailingWs;
+    suggestionOriginal_ = original;
 
     HWND owner = nullptr;
     ITfDocumentMgr* pdm = nullptr;
@@ -1688,6 +1702,8 @@ void TextService::HideSuggestion() {
     suggestionText_.clear();
     suggestionIsCorrection_ = false;
     suggestionReplaceChars_ = 0;
+    suggestionTrailingWs_ = 0;
+    suggestionOriginal_.clear();
     if (suggestionWindow_) suggestionWindow_->Hide();
 }
 
@@ -1698,21 +1714,55 @@ void TextService::AcceptSuggestion(ITfContext* ctx) {
     }
     const std::wstring text = suggestionText_;
     const bool correction = suggestionIsCorrection_;
-    const size_t replaceChars = suggestionReplaceChars_;
+    const size_t replaceBack = suggestionReplaceChars_;
+    const size_t trailingWs = suggestionTrailingWs_;
+    const std::wstring original = suggestionOriginal_;
+    const RECT expectedCaret = suggestionCaret_;
     HideSuggestion();
-    RequestEdit(ctx, [this, ctx, text, correction, replaceChars](TfEditCookie ec) {
+    RequestEdit(ctx, [this, ctx, text, correction, replaceBack, trailingWs, original, expectedCaret](TfEditCookie ec) {
         TF_SELECTION sel = {};
         ULONG fetched = 0;
         if (FAILED(ctx->GetSelection(ec, TF_DEFAULT_SELECTION, 1, &sel, &fetched)) || fetched != 1) return;
         BOOL empty = FALSE;
         if (FAILED(sel.range->IsEmpty(ec, &empty)) || !empty) { sel.range->Release(); return; }
-        if (correction && replaceChars > 0) {
-            if (replaceChars > (size_t)0x7FFFFFFF) { sel.range->Release(); return; }
+        if (correction) {
+            ITfContextView* view = nullptr;
+            if (FAILED(ctx->GetActiveView(&view)) || !view) { DebugLog(L"Correction aborted: no view"); sel.range->Release(); return; }
+            RECT now = {};
+            BOOL clipped = FALSE;
+            const HRESULT hrExt = view->GetTextExt(ec, sel.range, &now, &clipped);
+            view->Release();
+            if (FAILED(hrExt) || now.left != expectedCaret.left || now.top != expectedCaret.top ||
+                now.right != expectedCaret.right || now.bottom != expectedCaret.bottom) {
+                DebugLog(L"Correction aborted: caret moved");
+                sel.range->Release();
+                return;
+            }
+        }
+        if (correction && replaceBack > 0) {
+            if (replaceBack > (size_t)0x7FFFFFFF || trailingWs > replaceBack) { sel.range->Release(); return; }
             LONG moved = 0;
-            // Extend the collapsed caret range backwards over exactly the passage that was sent to
-            // the model for proofreading, then replace that span with the corrected text.
-            if (FAILED(sel.range->ShiftStart(ec, -(LONG)replaceChars, &moved, nullptr)) || moved != -(LONG)replaceChars) {
-                DebugLog(L"Correction replace range failed moved=%ld want=%ld", (long)moved, -(long)replaceChars);
+            // Move back over the trimmed passage plus any trailing whitespace, then move the end
+            // back over that whitespace so only the passage sent to the model is replaced.
+            if (FAILED(sel.range->ShiftStart(ec, -(LONG)replaceBack, &moved, nullptr)) || moved != -(LONG)replaceBack) {
+                DebugLog(L"Correction replace range failed moved=%ld want=%ld", (long)moved, -(long)replaceBack);
+                sel.range->Release();
+                return;
+            }
+            if (trailingWs > 0) {
+                LONG movedEnd = 0;
+                if (FAILED(sel.range->ShiftEnd(ec, -(LONG)trailingWs, &movedEnd, nullptr)) || movedEnd != -(LONG)trailingWs) {
+                    DebugLog(L"Correction trim range failed moved=%ld want=%ld", (long)movedEnd, -(long)trailingWs);
+                    sel.range->Release();
+                    return;
+                }
+            }
+            wchar_t before[512] = {};
+            ULONG got = 0;
+            if (original.empty() || original.size() > 400 ||
+                FAILED(sel.range->GetText(ec, 0, before, 511, &got)) || got != original.size() ||
+                (got > 0 && memcmp(before, original.data(), got * sizeof(wchar_t)) != 0)) {
+                DebugLog(L"Correction aborted: passage changed");
                 sel.range->Release();
                 return;
             }

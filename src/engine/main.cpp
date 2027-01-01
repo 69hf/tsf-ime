@@ -240,9 +240,14 @@ bool Dispatch(const IpcMessage& req, IpcMessage& resp, bool& quit) {
     }
     if (cmd == "suggest") {
         if (req.fields.size() < 2) { resp = IpcMessage{"error", "suggest needs context"}; return true; }
-        const std::wstring context = Utf8ToWide(req.fields[1]);
+        std::wstring context = Utf8ToWide(req.fields[1]);
         const AiConfig cfg = LoadAiConfig(g_dir + L"config.ini");
         if (!cfg.enabled) { resp = IpcMessage{"ok", "", "disabled"}; return true; }
+        // Never trust the client to respect ai_context_chars; an 8 MB frame could otherwise be sent
+        // to a paid API endpoint. Keep only the configured tail.
+        if (cfg.contextChars > 0 && context.size() > (size_t)cfg.contextChars) {
+            context = context.substr(context.size() - (size_t)cfg.contextChars);
+        }
         const std::wstring userCtx = ReadUserContext();
         const ULONGLONG t0 = GetTickCount64();
         std::wstring suggestion, error;

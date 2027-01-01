@@ -28,7 +28,6 @@ if exist "%ROOT%data\english_guard.txt" copy /y "%ROOT%data\english_guard.txt" "
 if exist "%ROOT%data\dicts\*.tsv" xcopy /E /I /Y /Q "%ROOT%data\dicts\*" "%ROOT%build\dicts\" >nul
 if exist "%ROOT%assets\tsfime.ico" copy /y "%ROOT%assets\tsfime.ico" "%ROOT%build\tsfime.ico" >nul
 if not exist "%ROOT%build\config.ini" if exist "%ROOT%data\config.ini" copy /y "%ROOT%data\config.ini" "%ROOT%build\config.ini" >nul
-if exist "%ROOT%data\context.txt" if not exist "%ROOT%build\context.txt" copy /y "%ROOT%data\context.txt" "%ROOT%build\context.txt" >nul
 
 echo [build] compiling tsfime-engine.exe (dictionary + AI + personal dictionary) ...
 rem Do not taskkill every tsfime-engine.exe: the old engine hands over on its own when the exe is

@@ -136,7 +136,9 @@ std::wstring CurrentUserSidString() {
 } // namespace
 
 std::wstring IpcMakePipeName(const std::wstring& instance) {
-    return L"\\\\.\\pipe\\TsfIME.Engine." + instance;
+    DWORD session = 0;
+    ProcessIdToSessionId(GetCurrentProcessId(), &session);
+    return L"\\\\.\\pipe\\TsfIME.Engine.s" + std::to_wstring(session) + L"." + instance;
 }
 
 HANDLE IpcCreateServerPipe(const std::wstring& pipeName, std::wstring& error) {
@@ -158,12 +160,17 @@ HANDLE IpcCreateServerPipe(const std::wstring& pipeName, std::wstring& error) {
     sa.nLength = sizeof(sa);
     sa.lpSecurityDescriptor = sd;
     sa.bInheritHandle = FALSE;
-    HANDLE h = CreateNamedPipeW(pipeName.c_str(), PIPE_ACCESS_DUPLEX,
-        PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT, PIPE_UNLIMITED_INSTANCES,
+    // FILE_FLAG_FIRST_PIPE_INSTANCE only on the first creation: if another process already squatted
+    // the pipe name, startup fails instead of connecting to the squatter's permissive instance.
+    static bool firstInstance = true;
+    const DWORD openMode = PIPE_ACCESS_DUPLEX | (firstInstance ? FILE_FLAG_FIRST_PIPE_INSTANCE : 0);
+    HANDLE h = CreateNamedPipeW(pipeName.c_str(), openMode,
+        PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT | PIPE_REJECT_REMOTE_CLIENTS, PIPE_UNLIMITED_INSTANCES,
         65536, 65536, 0, &sa);
     const DWORD e = GetLastError();
     LocalFree(sd);
     if (h == INVALID_HANDLE_VALUE) error = L"CreateNamedPipe failed err=" + std::to_wstring(e);
+    else firstInstance = false;
     return h;
 }
 

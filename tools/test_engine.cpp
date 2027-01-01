@@ -195,6 +195,25 @@ static int RunSelfTest(PinyinEngine& eng, const std::wstring& reportPath) {
     Check(!eng.Query(L"chang", 5).empty(), L"chang has candidates");
     Check(!eng.Query(L"hang", 5).empty(), L"hang has candidates");
 
+    // F8 correction range math: trailing whitespace stays outside the replaced passage and an
+    // emoji cut at the 80-unit boundary never starts with a lone low surrogate.
+    {
+        const CorrectionEdit t = ComputeCorrectionEdit(L"我明天去核算检测 ");
+        Check(t.ok && t.text == L"我明天去核算检测" && t.trailingWs == 1 && t.replaceBack == 9,
+            L"correction span keeps trailing space outside replacement");
+        const CorrectionEdit nl = ComputeCorrectionEdit(L" 我明天去核算检测\r\n");
+        Check(nl.ok && nl.text == L"我明天去核算检测" && nl.trailingWs == 2 && nl.replaceBack == 10,
+            L"correction span keeps trailing newline and drops leading whitespace");
+        std::wstring emoji;
+        for (int i = 0; i < 41; ++i) emoji += L"😀";
+        emoji += L"A你好";
+        const CorrectionEdit em = ComputeCorrectionEdit(emoji, 80);
+        Check(em.ok && em.replaceBack == 81 && em.text.size() == 81 &&
+            em.text[0] >= 0xD800 && em.text[0] <= 0xDBFF,
+            L"correction span does not cut an emoji surrogate pair at the 80-unit boundary");
+        Check(!ComputeCorrectionEdit(L"   \r\n\t").ok, L"correction span rejects whitespace-only text");
+    }
+
     FILE* f = nullptr;
     _wfopen_s(&f, reportPath.c_str(), L"wb");
     if (f) {

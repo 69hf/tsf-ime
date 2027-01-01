@@ -3,7 +3,8 @@
 
 // Configuration for the optional AI continuation feature (build\config.ini next to the engine).
 struct AiConfig {
-    bool enabled = true;
+    // Fail closed: a missing/unreadable config must never silently enable network AI requests.
+    bool enabled = false;
     std::wstring protocol = L"openai"; // openai | ollama | anthropic | gemini
     std::wstring endpoint = L"http://127.0.0.1:11434/v1/chat/completions";
     std::wstring model = L"qwen2.5:1.5b-instruct";

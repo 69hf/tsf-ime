@@ -1,4 +1,5 @@
 #include "ai_prompt.h"
+#include <algorithm>
 
 namespace {
 const wchar_t* kSystemPrompt =
@@ -113,9 +114,29 @@ std::wstring CleanCorrection(const std::wstring& raw, const std::wstring& origin
     stripQuotes(s);
     if (s.empty()) return std::wstring();
     const std::wstring orig = TrimWide(original);
-    if (s == orig) return std::wstring(); // no error found or unchanged
+    if (orig.size() < 2 || s == orig) return std::wstring(); // no error found or unchanged
     // Reject a completely rewritten passage / runaway output: a correction should stay close to
-    // the length of the text it replaces.
+    // the length of the text it replaces. A truncated response or a refusal is not a correction.
     if (maxChars > 0 && s.size() > maxChars) return std::wstring();
+    if (s.size() + 2 < orig.size() || orig.size() + 2 < s.size()) return std::wstring();
+    // Small Levenshtein bound (UTF-16 code units). This accepts a few homophone substitutes while
+    // rejecting rewritten paragraphs, refusals and truncated completions.
+    const size_t n = orig.size(), m = s.size();
+    if (n > 256 || m > 256) return std::wstring();
+    size_t prev[257], cur[257];
+    for (size_t j = 0; j <= m; ++j) prev[j] = j;
+    for (size_t i = 1; i <= n; ++i) {
+        cur[0] = i;
+        for (size_t j = 1; j <= m; ++j) {
+            const size_t cost = (orig[i - 1] == s[j - 1]) ? 0 : 1;
+            size_t v = prev[j] + 1;
+            if (cur[j - 1] + 1 < v) v = cur[j - 1] + 1;
+            if (prev[j - 1] + cost < v) v = prev[j - 1] + cost;
+            cur[j] = v;
+        }
+        for (size_t j = 0; j <= m; ++j) prev[j] = cur[j];
+    }
+    const size_t allowed = (std::max)(size_t(2), orig.size() / 12);
+    if (prev[m] > allowed) return std::wstring();
     return s;
 }

@@ -1,5 +1,6 @@
 # local build outputs and runtime data
 build/
+data/context.txt
 dist/
 _data_src/
 _ref/

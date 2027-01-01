@@ -6,6 +6,12 @@
      powershell -ExecutionPolicy Bypass -File install.ps1            # install
      powershell -ExecutionPolicy Bypass -File install.ps1 -Uninstall # uninstall
 
+  Security requirement: the release must be extracted under a protected directory such as
+  C:\Program Files\TsfIME-0.3.0 before this script is allowed to elevate. This prevents an
+  elevated process from loading build\*.dll or tsfime-engine.exe from a user-writable folder.
+  Only the runtime data files (config.ini, context.txt, user_dict.tsv, logs and dicts\) are
+  made writable for the invoking user; the binaries and scripts stay administrator-owned.
+
   The script elevates itself once (UAC). The elevated part:
      1. regsvr32 /s build\TsfIME.dll     (COM + TSF profile + categories in HKLM)
      2. adds/removes the input method tip in the current user's zh-Hans-CN language list
@@ -44,6 +50,18 @@ function Test-Admin {
         [Security.Principal.WindowsBuiltInRole]::Administrator)
 }
 
+# --- Protected install directory ------------------------------------------------
+# Never auto-elevate from Desktop/Downloads/a user-writable checkout: the elevated process would
+# load code from a path another low-integrity process can replace between UAC consent and use.
+$installRoot = [IO.Path]::GetFullPath($PSScriptRoot).TrimEnd('\')
+$programFiles = [IO.Path]::GetFullPath([Environment]::GetFolderPath('ProgramFiles')).TrimEnd('\')
+if (-not $installRoot.StartsWith($programFiles + '\', [StringComparison]::OrdinalIgnoreCase)) {
+    Write-Host ('Refusing to install from a user-writable directory: ' + $installRoot)
+    Write-Host ('Extract the whole release under ' + $programFiles + ' (for example ' + $programFiles + '\TsfIME-0.3.0), then run install.cmd from there.')
+    Write-Host 'Do not copy the archive contents to Desktop/Downloads and elevate from there.'
+    exit 5
+}
+
 if (-not (Test-Admin) -and -not $NoElevate) {
     $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $PSCommandPath + '"'),
                  '-Dll', ('"' + $Dll + '"'), '-NoElevate')
@@ -59,33 +77,80 @@ if (-not (Test-Admin) -and -not $NoElevate) {
 }
 
 # Guard against UAC credential switching: an elevated process runs with the administrator's
-# profile (HKCU/language list), while the script/DLL still live in the requesting user's folder.
-# Installing from a standard account with a separate admin account is therefore refused rather
-# than silently registering a user-writable DLL and Run entry in the admin's profile.
+# profile (HKCU/language list). Compare the desktop explorer owner's SID (not a short name) and
+# fail closed if the desktop user cannot be verified.
+$meSid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$mySessionId = (Get-Process -Id $PID).SessionId
+$desktopVerified = $false
 try {
-    $mySid = (Get-Process -Id $PID).SessionId
-    $meName = [Security.Principal.WindowsIdentity]::GetCurrent().Name
-    $meShort = $meName.Substring($meName.LastIndexOf('\') + 1)
-    $explorers = @(Get-CimInstance Win32_Process -Filter "Name='explorer.exe'" -ErrorAction Stop | Where-Object { $_.SessionId -eq $mySid })
+    $explorers = @(Get-CimInstance Win32_Process -Filter "Name='explorer.exe'" -ErrorAction Stop | Where-Object { $_.SessionId -eq $mySessionId })
+    if ($explorers.Count -eq 0) { throw 'no explorer.exe in this session' }
     foreach ($ex in $explorers) {
         $owner = Invoke-CimMethod -InputObject $ex -MethodName GetOwner -ErrorAction Stop
-        if ($owner -and $owner.User) {
-            if ($meShort -ine [string]$owner.User) {
-                Write-Log ("Refusing to continue: this process is elevated as '" + $meShort + "' but the desktop user is '" + $owner.User + "'. Sign in as an administrator, or run install from the desktop user's own admin account.")
-                exit 4
-            }
-            break
+        if (-not $owner -or -not $owner.User) { throw 'explorer owner unavailable' }
+        $ownerName = ([string]$owner.Domain) + '\' + ([string]$owner.User)
+        $ownerSid = (New-Object Security.Principal.NTAccount($ownerName)).Translate([Security.Principal.SecurityIdentifier]).Value
+        if ($ownerSid -ne $meSid) {
+            Write-Log ('Refusing to continue: this process is elevated as SID ' + $meSid + ' but the desktop user is SID ' + $ownerSid + '. Sign in as an administrator, or run install from the desktop user''s own admin account.')
+            exit 4
         }
+        $desktopVerified = $true
+        break
     }
-} catch { }
+} catch {
+    Write-Log ('Refusing to continue: could not verify the desktop user: ' + $_.Exception.Message)
+    exit 4
+}
+if (-not $desktopVerified) { Write-Log 'Refusing to continue: desktop user was not verified.'; exit 4 }
 if (-not (Test-Path -LiteralPath $logFile)) {
     $null = New-Item -ItemType File -Force -Path $logFile
 }
 
+$dllFull = [IO.Path]::GetFullPath($Dll)
+$buildPrefix = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot 'build')).TrimEnd('\') + '\'
+if (-not $dllFull.StartsWith($buildPrefix, [StringComparison]::OrdinalIgnoreCase)) {
+    Write-Log ('Refusing DLL outside the installed build directory: ' + $dllFull)
+    exit 2
+}
+$Dll = $dllFull
 $dllExists = Test-Path -LiteralPath $Dll
-if ($dllExists) { $Dll = (Resolve-Path -LiteralPath $Dll).Path }
 
 Write-Log (('{0} TsfIME  ({1})' -f ($(if ($Uninstall) { 'Uninstalling' } else { 'Installing' })), $Dll))
+
+# --- Runtime data permissions --------------------------------------------------
+# Binaries and scripts stay administrator-owned under Program Files. Only the files the IME must
+# write during normal use are granted Modify for the invoking desktop user. This keeps a low-IL
+# process from swapping the DLL/engine while still letting Settings/Tray/WordEditor save state.
+if (-not $Uninstall) {
+    $buildDir = Split-Path -Parent $Dll
+    $dataPrefix = [IO.Path]::GetFullPath($buildDir).TrimEnd('\') + '\'
+    $configPath = Join-Path $buildDir 'config.ini'
+    if (-not (Test-Path -LiteralPath $configPath)) {
+        $example = Join-Path $PSScriptRoot 'config.example.ini'
+        if (Test-Path -LiteralPath $example) {
+            Copy-Item -LiteralPath $example -Destination $configPath -Force
+        } else {
+            [IO.File]::WriteAllText($configPath, "ai_enabled=0`r`n", (New-Object Text.UTF8Encoding($false)))
+        }
+    }
+    foreach ($name in @('user_dict.tsv','context.txt','tsfime_debug.log','engine_debug.log')) {
+        $p = Join-Path $buildDir $name
+        if (-not (Test-Path -LiteralPath $p)) { $null = New-Item -ItemType File -Path $p -Force }
+    }
+    $dataPaths = @($configPath, (Join-Path $buildDir 'user_dict.tsv'), (Join-Path $buildDir 'context.txt'),
+                   (Join-Path $buildDir 'tsfime_debug.log'), (Join-Path $buildDir 'engine_debug.log'))
+    foreach ($p in $dataPaths) {
+        if (-not ([IO.Path]::GetFullPath($p)).StartsWith($dataPrefix, [StringComparison]::OrdinalIgnoreCase)) { Write-Log ('Refusing data path outside build directory: ' + $p); exit 6 }
+        & icacls.exe $p /grant ('*' + $meSid + ':(M)') /Q | Out-Null
+        if ($LASTEXITCODE -ne 0) { Write-Log ('Failed to grant runtime access to ' + $p); exit 6 }
+    }
+    $dictDir = Join-Path $buildDir 'dicts'
+    if (Test-Path -LiteralPath $dictDir) {
+        & icacls.exe $dictDir /grant ('*' + $meSid + ':(OI)(CI)(M)') /Q | Out-Null
+        if ($LASTEXITCODE -ne 0) { Write-Log 'Failed to grant runtime access to dicts directory'; exit 6 }
+    }
+    Write-Log 'Runtime data files are writable by the current user; binaries and scripts remain administrator-owned.'
+}
 
 # --- 1. COM / TSF registration ------------------------------------------------
 # Uninstall must still remove the per-user input-method entry and autostart when the DLL was
