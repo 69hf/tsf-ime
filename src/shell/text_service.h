@@ -66,7 +66,7 @@ public:
 
 private:
     enum class Action {
-        Pass, StartLetter, AppendLetter, Backspace, Commit, Cancel,
+        Pass, StartLetter, AppendLetter, Backspace, Commit, CommitRaw, Cancel,
         SelectDigit, Prev, Next, PageUp, PageDown, Punct, Swallow, AcceptSuggestion, ToggleMode, ShiftModifier,
         Proofread
     };

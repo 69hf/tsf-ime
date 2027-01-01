@@ -7764,7 +7764,7 @@ bukenengshijian	不可能事件	10
 bukenixing	不可逆性	31
 bukenizhuan	不可逆转	109
 bukepianfei	不可偏废	12
-bukeqi	不客气	6
+bukeqi	不客气	8000
 bukeqiji	不可企及	14
 bukeshengdao	不可胜道	3
 bukeshengji	不可胜计	12
@@ -8363,7 +8363,8 @@ buyizhicai	不义之财	46
 buyizhidian	不易之典	3
 buyizhilun	不易之论	3
 buyizu	布依族	600
-buyong	不用	2829
+buyong	不用	12000
+buyongle	不用了	8000
 buyongshuo	不用说	12
 buyou	不由	720
 buyoude	不由得	3271
@@ -12820,6 +12821,7 @@ chiguan	齿冠	27
 chiguang	吃光	47
 chiguo	翅果	28
 chiguojiansui	齿过肩随	3
+chiguole	吃过了	2000
 chigushu	持股数	55
 chihaotian	迟浩田	130
 chihe	池河	1286
@@ -12865,6 +12867,7 @@ chikui	吃亏	282
 chikunailao	吃苦耐劳	62
 chikushoulei	吃苦受累	8
 chikutou	吃苦头	23
+chilema	吃了吗	3000
 chili	吃力	172
 chilian	痴恋	20
 chiliangbuguanshi	吃粮不管事	10
@@ -12930,6 +12933,7 @@ chisheng	炽盛	15
 chishengjizu	赤绳系足	3
 chishenluoti	赤身裸体	58
 chishenluti	赤身露体	30
+chishenme	吃什么	3000
 chishi	吃食	115
 chishitang	吃食堂	6
 chishoukongquan	赤手空拳	246
@@ -23672,6 +23676,7 @@ dui	錞	1
 dui	鎚	1
 dui	陮	1
 dui	隊	1
+duia	对啊	8000
 duian	对岸	303
 duianyingji	堆案盈几	3
 duibai	对白	186
@@ -23701,6 +23706,7 @@ duida	对答	225
 duida	对打	4
 duidai	对待	1920
 duidaruliu	对答如流	50
+duide	对的	8000
 duideqi	对得起	235
 duideshu	对得数	6
 duidezhu	对得住	3
@@ -31085,6 +31091,7 @@ ganlu	赶驴	3
 ganma	干吗	424
 ganma	干妈	45
 ganma	干嘛	3
+ganmane	干嘛呢	3000
 ganmang	赶忙	627
 ganmao	感冒	604
 ganmaohukou	甘冒虎口	3
@@ -31141,7 +31148,7 @@ ganshang	赶上	958
 ganshang	感伤	144
 ganshe	干涉	2029
 ganshen	肝肾	105
-ganshenme	干什么	1270
+ganshenme	干什么	6000
 ganshexianxiang	干涉现象	23
 gansheyi	干涉仪	66
 ganshi	干事	398
@@ -37634,7 +37641,7 @@ hao	顥	1
 hao	鰝	1
 haoaiguo	郝爱国	49
 haoan	毫安	20
-haoba	好吧	4
+haoba	好吧	8000
 haoban	好办	338
 haobi	好比	494
 haobian	好辩	3
@@ -37645,7 +37652,7 @@ haobuchiyi	毫不迟疑	51
 haobudongyao	毫不动摇	56
 haobufeili	毫不费力	91
 haobuhanhu	毫不含糊	3
-haobuhao	好不好	609
+haobuhao	好不好	6000
 haobuhuiyan	毫不讳言	9
 haobujieyi	毫不介意	8
 haobukeqi	毫不客气	67
@@ -37675,6 +37682,7 @@ haodang	浩荡	98
 haodashou	郝大手	23
 haodatong	郝大通	233
 haodaxigong	好大喜功	47
+haode	好的	30000
 haodehen	好得很	6
 haodeng	号灯	4
 haodian	耗电	53
@@ -37904,7 +37912,7 @@ haowuyiyi	毫无疑义	17
 haowuyongchu	毫无用处	63
 haoxi	好戏	138
 haoxia	豪侠	47
-haoxiang	好像	5782
+haoxiang	好像	8000
 haoxiang	好象	1046
 haoxiao	好笑	145
 haoxiaoxi	好消息	251
@@ -42222,6 +42230,7 @@ huibo	回波	45
 huibu	灰布	35
 huibudangchu	悔不当初	6
 huibugai	悔不该	6
+huibuhui	会不会	8000
 huibuliudiu	灰不溜丢	8
 huibumiexing	毁不灭性	3
 huibuweishen	毁不危身	3
@@ -54453,7 +54462,7 @@ kebu	可不	1415
 kebu	可怖	268
 kebudaishi	刻不待时	3
 kebuduo	科布多	27
-kebukeyi	可不可以	84
+kebukeyi	可不可以	5000
 keburonghuan	刻不容缓	86
 keburongsong	刻不容松	3
 kebushi	可不是	1247
@@ -65748,6 +65757,7 @@ meichao	美钞	24
 meichaofeng	梅超风	455
 meichen	煤尘	12
 meicheng	美称	96
+meichine	没吃呢	2000
 meichuxi	没出息	107
 meici	每次	3011
 meicier	没词儿	2
@@ -65989,8 +65999,8 @@ meishangmeixia	没上没下	29
 meishao	眉梢	111
 meishenme	没什么	2111
 meishenmeiqian	没深没浅	3
+meishi	没事	20000
 meishi	美食	1025
-meishi	没事	516
 meishi	美式	94
 meishi	美事	25
 meishicheng	美食城	38
@@ -66042,6 +66052,7 @@ meiwei	每位	196
 meiwei	没味	3
 meiweiyinyu	没卫饮羽	3
 meiwen	美文	29
+meiwenti	没问题	12000
 meiwujialiang	没屋架梁	3
 meixi	没戏	39
 meixi	美西	30
@@ -69323,6 +69334,7 @@ naizi	奶子	164
 najia	哪家	108
 najian	纳谏	184
 najibu	纳吉布	21
+najiushi	那就是	3000
 najuzi	那举子	20
 nakexi	那克西	22
 nakezhen	那可真	36
@@ -69987,6 +69999,7 @@ nasaier	纳赛尔	43
 nasao	拿骚	32
 nashaogong	那梢公	27
 nashen	纳什	509
+nashi	那是	15000
 nashi	那时	4465
 nashikuai	那时快	31
 nashou	拿手	170
@@ -70460,6 +70473,7 @@ ni	鯢	1
 ni	齯	1
 ni	鿭	1
 nia	㖸	1
+niai	你爱	5000
 niai	溺爱	81
 nian	年	248559
 nian	念	3978
@@ -70802,6 +70816,7 @@ nicheng	昵称	38
 nichewama	泥车瓦马	3
 nichu	拟出	52
 nichuanduhe	泥船渡河	3
+nide	你的	30000
 nidelan	尼德兰	93
 niding	拟定	826
 niding	拟订	172
@@ -70975,6 +70990,7 @@ nihelu	尼赫鲁	61
 nihong	霓虹	23
 nihongdeng	霓虹灯	93
 nihuaben	拟话本	20
+nihui	你会	12000
 nihui	泥灰	3
 nihuiyan	泥灰岩	275
 nijia	你家	714
@@ -70986,7 +71002,9 @@ nijin	泥金	39
 nijing	逆境	109
 nijinwandian	泥金万点	3
 nijiu	拟就	28
+nijiushi	你就是	2000
 nijiyinxing	匿迹隐形	3
+nijuede	你觉得	8000
 nike	尼克	28
 nikeba	尼科巴	40
 nikeersi	尼科尔斯	28
@@ -70994,6 +71012,7 @@ nikefu	尼科夫	20
 nikeng	泥坑	26
 nikesi	尼克斯	28
 nikesong	尼克松	127
+nikeyi	你可以	8000
 nikuai	泥块	23
 nilaishunshou	逆来顺受	49
 nilaiwowang	你来我往	79
@@ -71009,6 +71028,7 @@ nilongwa	尼龙袜	7
 nilongwang	尼龙网	3
 niluo	尼罗	49
 niluohe	尼罗河	403
+nimeiyou	你没有	6000
 nimen	你们	21386
 nimende	你们的	6
 nimenhao	你们好	47
@@ -71032,6 +71052,7 @@ nin	囜	1
 ninan	呢喃	30
 ninanxiyu	呢喃细语	3
 ninao	泥淖	36
+nineng	你能	10000
 ning	年	2485
 ning	宁	1791
 ning	凝	871
@@ -71185,8 +71206,10 @@ niriliya	尼日利亚	435
 nirong	呢绒	120
 nisha	泥沙	658
 nishajuxia	泥沙俱下	14
+nishi	你是	30000
 nishidaoxing	逆施倒行	3
 nishiliu	泥石流	173
+nishishui	你是谁	4000
 nishizhen	逆时针	43
 nishui	泥水	101
 nishui	溺水	66
@@ -71365,6 +71388,7 @@ niweisi	尼维斯	38
 niwenjun	倪文俊	28
 niwu	泥污	52
 niwusi	尼乌斯	22
+nixiang	你想	20000
 nixiang	逆向	84
 nixing	逆行	104
 nixingdaoshi	逆行倒施	3
@@ -71373,6 +71397,7 @@ niya	尼亚	176
 niya	尼雅	23
 niyajiala	尼亚加拉	58
 niyan	泥岩	51
+niyao	你要	25000
 niyi	拟议	35
 niying	溺婴	4
 niyingcangxing	匿影藏形	3
@@ -71381,9 +71406,11 @@ niyiyanwoyiyu	你一言我一语	52
 niyu	拟于	3
 niyubulun	拟于不伦	3
 niyuefeng	倪岳峰	256
+nizai	你在	10000
 nizei	逆贼	178
 nizhao	泥沼	58
 nizhi	拟制	36
+nizhidao	你知道	8000
 nizhifu	倪志福	29
 nizhongyinci	泥中隐刺	3
 nizhuan	逆转	289
@@ -79148,7 +79175,7 @@ qisheng	齐声	1544
 qisheng	气盛	51
 qisheng	棋圣	30
 qisheng	七声	25
-qishi	其实	11950
+qishi	其实	15000
 qishi	气势	1221
 qishi	骑士	839
 qishi	其时	764
@@ -80636,6 +80663,7 @@ qun	踆	1
 qun	輑	1
 qun	麇	1
 qun	麕	1
+qunaer	去哪儿	5000
 quncequnli	群策群力	42
 qunchen	群臣	533
 qunciyuyu	群雌粥粥	4
@@ -87072,8 +87100,9 @@ shenmede	什么的	6
 shenmei	审美	894
 shenmeiguan	审美观	19
 shenmeshi	什么事	6
-shenmeshihou	什么时候	8
+shenmeshihou	什么时候	10000
 shenmeyang	什么样	1849
+shenmeyisi	什么意思	8000
 shenmi	神秘	2108
 shenmiao	神庙	486
 shenmiao	神妙	144
@@ -87900,7 +87929,7 @@ shibuliangcun	势不两存	3
 shibuliangli	势不两立	76
 shibuliangli	誓不两立	10
 shibuqiugan	食不求甘	3
-shibushi	是不是	5655
+shibushi	是不是	12000
 shibushi	时不时	260
 shibushigu	事不师古	3
 shibuwodai	时不我待	12
@@ -88026,6 +88055,7 @@ shidaolin	史道邻	58
 shidaolintou	事到临头	109
 shidashi	实打实	46
 shidati	识大体	3
+shide	是的	30000
 shide	似的	4637
 shide	使得	3483
 shide	实德	284
@@ -94070,6 +94100,7 @@ ta	韃	1
 ta	鮙	1
 ta	鰨	1
 ta	鿎	1
+taai	他爱	3000
 taban	踏板	74
 taben	拓本	34
 tabian	踏遍	47
@@ -94078,6 +94109,9 @@ tabu	踏步	107
 tabu	塔布	27
 tacheng	塔城	60
 tachu	他处	4
+tade	他的	25000
+tade	她的	15000
+tade	它的	6000
 tading	塔顶	94
 taer	塔尔	70
 taerba	塔尔巴	24
@@ -94090,6 +94124,7 @@ tage	塔格	20
 taguo	他国	137
 tahe	漯河	79
 tahe	塔河	37
+tahui	他会	8000
 tai	太	24899
 tai	台	16964
 tai	抬	4456
@@ -94631,6 +94666,7 @@ tandi	滩地	65
 tandian	摊点	42
 tanduojiaobulan	贪多嚼不烂	13
 tanduowude	贪多务得	12
+taneng	他能	6000
 tanerwuxin	贪而无信	3
 tanfan	摊贩	36
 tanfang	探访	128
@@ -95439,9 +95475,13 @@ tashanzhishi	他山之石	17
 tashanzhishi	它山之石	3
 tashen	塔什	24
 tashenkuergan	塔什库尔干	36
+tashi	他是	25000
+tashi	她是	15000
+tashi	它是	8000
 tashi	踏实	516
 tashi	塌实	20
 tashigan	塔什干	119
+tashishui	他是谁	3000
 tasiman	塔斯曼	24
 tasimaniya	塔斯马尼亚	29
 tasimaniyadao	塔斯马尼亚岛	33
@@ -95454,14 +95494,17 @@ tatai	塌台	2
 tatashishi	踏踏实实	95
 tate	塔特	31
 taxian	塌陷	109
+taxiang	他想	12000
 taxiangguzhi	他乡故知	3
 taxiangyixian	他乡异县	3
 taxiangyuguzhi	他乡遇故知	19
 taxing	塔形	21
 taxiti	塔希提	26
 taxue	踏雪	53
+tayao	他要	15000
 tayin	拓印	7
 tayong	他用	495
+tazai	他在	8000
 tazhi	他指	4
 tazhong	塔中	49
 tazi	沓子	4
@@ -100857,6 +100900,7 @@ wanshan	纨扇	8
 wanshang	晚上	5770
 wanshang	腕上	120
 wanshang	玩赏	27
+wanshanghao	晚上好	4000
 wansheng	晚生	176
 wansheng	完胜	35
 wanshi	万世	337
@@ -101827,7 +101871,7 @@ weishengyuan	卫生院	182
 weishengyuan	卫生员	42
 weishengzhi	卫生纸	24
 weishengzhixin	尾生之信	3
-weishenme	为什么	9561
+weishenme	为什么	15000
 weishetianzu	为蛇添足	3
 weishi	卫士	669
 weishi	委实	233
@@ -102773,12 +102817,15 @@ wo	踠	1
 wo	馧	1
 wo	齷	1
 wo	龏	1
+woai	我爱	12000
+woaini	我爱你	15000
 woba	握把	41
 wobei	我辈	246
 wobiancao	窝边草	3
 wobie	握别	8
 wobing	卧病	69
 wobuanxi	卧不安席	3
+wobuzhidao	我不知道	20000
 wocang	窝藏	71
 wochao	窝巢	21
 woche	卧车	17
@@ -102788,6 +102835,7 @@ wochuo	龌龊	74
 wodafeng	沃达丰	30
 wodang	我党	129
 wodao	卧倒	81
+wode	我的	40000
 wodi	卧底	49
 wodi	沃地	3
 wodian	窝点	27
@@ -102811,7 +102859,7 @@ wogangtiling	握纲提领	3
 wogua	倭瓜	9
 woguo	我国	22114
 wohucanglong	卧虎藏龙	18
-wohui	我会	1196
+wohui	我会	20000
 wohuo	窝火	39
 wojia	我家	1118
 wojia	窝家	2
@@ -102823,8 +102871,10 @@ wojiaoxuming	蜗角虚名	3
 wojiaoyingtou	蜗角蝇头	3
 wojiaozhizheng	蜗角之争	3
 wojin	握紧	78
+wojiushi	我就是	3000
 woju	莴苣	36
 woju	蜗居	21
+wojuede	我觉得	20000
 wojun	我军	1853
 wokou	倭寇	496
 wolia	我俩	135
@@ -102837,6 +102887,7 @@ wolun	涡轮	491
 wolun	窝轮	56
 wolunji	涡轮机	44
 woluonieri	沃罗涅日	25
+womeiyou	我没有	15000
 women	我们	98740
 womende	我们的	6
 womenlia	我们俩	6
@@ -102845,6 +102896,7 @@ womenzijide	我们自己的	10
 wonang	窝囊	137
 wonangfei	窝囊废	27
 wonangqi	窝囊气	18
+woneng	我能	15000
 woniu	蜗牛	126
 wopeng	窝棚	151
 wopu	卧铺	66
@@ -102856,9 +102908,11 @@ woshan	涡扇	63
 woshe	卧射	3
 wosheng	我省	529
 wosheqihu	握蛇骑虎	3
+woshi	我是	40000
 woshi	卧室	596
 woshi	我市	279
 woshi	卧式	42
+woshishui	我是谁	6000
 woshou	握手	381
 woshouyanhe	握手言和	33
 wosuchubo	握粟出卜	3
@@ -102871,6 +102925,9 @@ wotu	沃土	54
 wowo	窝窝	35
 wowo	喔喔	4
 wowotou	窝窝头	34
+woxiang	我想	35000
+woxiangni	我想你	6000
+woxiangqu	我想去	8000
 woxiao	我校	823
 woxin	我心	293
 woxinchangdan	卧薪尝胆	325
@@ -102880,11 +102937,15 @@ woxingwosu	我行我素	55
 woxuan	斡旋	118
 woxuan	涡旋	55
 woxuan	蜗旋	3
+woyao	我要	50000
+woyaoqu	我要去	12000
 woye	沃野	31
 woyiyu	我一语	29
 woyou	握有	154
 woyuan	我院	46
 woyuxieyun	握雨携云	3
+wozai	我在	20000
+wozhidao	我知道	15000
 wozhu	握住	716
 wozi	窝子	55
 wu	无	42181
@@ -108374,6 +108435,7 @@ xiexie	谢谢	1089
 xiexie	歇歇	221
 xiexie	泄泻	41
 xiexie	写写	32
+xiexieni	谢谢你	12000
 xiexiezhezhe	蝎蝎螫螫	8
 xiexin	写信	641
 xiexin	邪心	7
@@ -109047,6 +109109,7 @@ xingbuluwei	行不履危	3
 xingburufei	行步如飞	3
 xingbushengyi	行不胜衣	3
 xingbutong	行不通	157
+xingbuxing	行不行	5000
 xingbuyoujing	行不由径	3
 xingbuyufang	行不逾方	3
 xingcai	型材	21
@@ -114705,6 +114768,7 @@ yaobule	要不了	54
 yaoburan	要不然	342
 yaobushengde	妖不胜德	3
 yaobushi	要不是	426
+yaobuyao	要不要	6000
 yaocai	药材	1287
 yaocao	药草	57
 yaocaoqihua	瑶草奇花	2
@@ -120485,7 +120549,7 @@ youdeshi	有的是	803
 youdezhe	有德者	23
 youdi	诱敌	76
 youdi	有底	23
-youdian	有点	3706
+youdian	有点	15000
 youdian	优点	1302
 youdian	邮电	514
 youdianbu	邮电部	57
@@ -120728,7 +120792,7 @@ youlun	邮轮	104
 youlun	游轮	83
 youmai	莜麦	22
 youmei	优美	1075
-youmeiyou	有没有	2360
+youmeiyou	有没有	15000
 youmen	油门	72
 youmen	幽门	69
 youmen	忧闷	40
@@ -124055,6 +124119,7 @@ zaiersan	再而三	67
 zaifan	再犯	84
 zaifen	再分	3
 zaigang	在岗	4
+zaiganma	在干嘛	8000
 zaige	宰割	54
 zaigentou	栽跟头	13
 zaigeqiewu	载歌且舞	3
@@ -124089,6 +124154,8 @@ zailihui	在理会	6
 zailiuzi	载流子	59
 zaimin	灾民	331
 zaiming	载明	33
+zainaer	在哪儿	4000
+zainali	在哪里	6000
 zainan	灾难	1027
 zainanshenzhong	灾难深重	31
 zainanxing	灾难性	95
@@ -124533,7 +124600,7 @@ zaoqibaihua	早期白话	3
 zaore	燥热	96
 zaori	早日	565
 zaoshang	早上	1211
-zaoshanghao	早上好	3
+zaoshanghao	早上好	4000
 zaoshanyundong	造山运动	67
 zaoshen	灶神	38
 zaosheng	噪声	488
@@ -124883,10 +124950,11 @@ zengzu	曾祖	57
 zengzufu	曾祖父	39
 zengzumu	曾祖母	10
 zenme	怎么	27339
-zenmeban	怎么办	117
+zenmeban	怎么办	8000
 zenmede	怎么的	6
 zenmedele	怎么得了	45
-zenmeyang	怎么样	2332
+zenmehuishi	怎么回事	8000
+zenmeyang	怎么样	10000
 zenmezhe	怎么着	216
 zennai	怎奈	78
 zenxiamanshang	谮下谩上	3
@@ -126762,6 +126830,7 @@ zhejiedushu	折节读书	3
 zhejiexiashi	折节下士	3
 zhejiu	折旧	111
 zhejiufei	折旧费	14
+zhejiushi	这就是	5000
 zhejiushishuo	这就是说	263
 zhejuzhougui	折矩周规	3
 zhekongbiri	遮空蔽日	3
@@ -127922,6 +127991,7 @@ zheshanwangzhenashangao	这山望着那山高	11
 zheshe	折射	404
 zheshelu	折射率	162
 zheshexian	折射线	3
+zheshi	这是	40000
 zheshi	这时	11628
 zheshi	着实	1020
 zheshi	赭石	15
@@ -134671,6 +134741,7 @@ zuoshanguanhudou	坐山观虎斗	17
 zuoshanjiangxiang	作善降祥	3
 zuoshedaopang	作舍道旁	3
 zuoshengyi	做生意	363
+zuoshenme	做什么	5000
 zuoshi	做事	799
 zuoshi	作势	119
 zuoshi	坐视	72

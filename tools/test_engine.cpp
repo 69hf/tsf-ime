@@ -154,9 +154,16 @@ static int RunSelfTest(PinyinEngine& eng, const std::wstring& reportPath) {
     Check(top(L"womenyiqiquchifan") == L"我们一起去吃饭", L"sentence( womenyiqiquchifan ) = 我们一起去吃饭");
     Check(top(L"woxihuanni") == L"我喜欢你", L"sentence( woxihuanni ) = 我喜欢你");
     Check(top(L"zhongguorenmin") == L"中国人民", L"sentence( zhongguorenmin ) = 中国人民");
-    Check(top(L"nihaoma") == L"你好", L"nihaoma -> 你好 (word-by-word; no sentence guess for 3 syllables)");
+    Check(top(L"nihaoma") == L"你好", L"nihaoma -> 你好 (7-unit 3-syllable input stays word-by-word)");
     Check(top(L"mingtian") == L"明天", L"exact word beats sentence( mingtian )");
     Check(top(L"nihao") == L"你好", L"exact word beats sentence( nihao )");
+    Check(top(L"woshi") == L"我是", L"daily phrase: woshi -> 我是 (not 卧室)");
+    Check(top(L"woyao") == L"我要", L"daily phrase: woyao -> 我要 (not typo candidates)");
+    Check(top(L"haode") == L"好的", L"daily phrase: haode -> 好的");
+    Check(top(L"zheshi") == L"这是", L"daily phrase: zheshi -> 这是");
+    Check(top(L"zaiganma") == L"在干嘛", L"three-syllable sentence: zaiganma -> 在干嘛");
+    Check(top(L"woshishui") == L"我是谁", L"three-syllable sentence: woshishui -> 我是谁");
+    Check(top(L"shiyanhou") == L"实验后", L"three-syllable sentence: shiyanhou -> 实验后");
     // User dictionary: a learned word is persisted and becomes the top candidate for its pinyin.
     {
         std::wstring dir = reportPath;

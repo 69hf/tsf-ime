@@ -127,6 +127,40 @@ def main():
         add("".join(parts), w, f)
         derived += 1
 
+    # 4) curated everyday conversational phrases (our own MIT-licensed seed). Add missing entries
+    # and upgrade existing weights, but never lower a weight that jieba gave us.
+    seed_path = os.path.join(os.path.dirname(OUT), "common_phrases.tsv")
+    seed_added = seed_upgraded = 0
+    if os.path.exists(seed_path):
+        index = {(py, word): i for i, (py, word, wt) in enumerate(entries)}
+        for ln in io.open(seed_path, encoding="utf-8"):
+            ln = ln.strip()
+            if not ln or ln.startswith("#"):
+                continue
+            parts = ln.split("\t")
+            if len(parts) != 3:
+                continue
+            py, word, wt_s = parts
+            py = py.strip().lower()
+            word = word.strip()
+            try:
+                wt = int(wt_s)
+            except ValueError:
+                continue
+            if not py or not re.fullmatch(r"[a-z]+", py) or not HAN.match(word) or len(word) < 2 or wt <= 0:
+                continue
+            key = (py, word)
+            if key in index:
+                i = index[key]
+                if wt > entries[i][2]:
+                    entries[i] = (py, word, wt)
+                    seed_upgraded += 1
+            else:
+                index[key] = len(entries)
+                entries.append((py, word, wt))
+                seed_added += 1
+    print("seed phrases added", seed_added, "upgraded", seed_upgraded)
+
     entries.sort(key=lambda e: (e[0], -e[2], e[1]))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     # Write to a sibling temp file and atomically replace, so an interrupted build cannot leave

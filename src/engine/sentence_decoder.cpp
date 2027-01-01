@@ -16,7 +16,9 @@ std::wstring BuildSentenceCandidate(const PinyinEngine& engine, const std::wstri
     if (!boundary[(size_t)n]) return std::wstring();
     if (engine.TopEntryFor(input) != nullptr) return std::wstring(); // exact whole-input word wins
 
-    // Minimum number of syllables that can cover the whole input (rejects < 4 syllable input).
+    // Minimum number of syllables that can cover the whole input. Three-syllable whole sentences
+    // are allowed only when the pinyin is long enough (>= 8 units), so short inputs like nihaoma
+    // keep their word-by-word candidates; the DP still rejects segmentations with >2 single chars.
     const int INF = 1 << 20;
     std::vector<int> minS((size_t)n + 1, INF);
     minS[0] = 0;
@@ -29,7 +31,7 @@ std::wstring BuildSentenceCandidate(const PinyinEngine& engine, const std::wstri
         }
     }
     const int minSyl = minS[(size_t)n] >= INF ? 0 : minS[(size_t)n];
-    if (minSyl < 4) return std::wstring();
+    if (minSyl < 3) return std::wstring();
 
     const double NEG = -1e18;
     std::vector<double> best((size_t)n + 1, NEG);
