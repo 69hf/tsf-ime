@@ -41,6 +41,8 @@ cd 'C:\Program Files\TsfIME-0.3.0'
 powershell -ExecutionPolicy Bypass -File .\install.ps1 -Uninstall
 ```
 
+也可以直接双击安装目录里的 `卸载.cmd`，效果相同。
+
 卸载会移除 TSF 注册、语言列表项和托盘自启；它不会强制结束已经运行的应用、托盘或引擎，必要时请注销/重启后再删除目录。
 
 注意：
@@ -155,6 +157,7 @@ docs/           README 使用的截图
 licenses/       第三方词库/数据许可全文
 build.cmd       构建脚本（输出到 build/）
 install.ps1     安装/卸载脚本
+卸载.cmd        一键卸载入口（调用 install.ps1 -Uninstall）
 config.example.ini  配置示例
 ```
 
