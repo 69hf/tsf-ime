@@ -736,23 +736,12 @@ TextService::Decision TextService::Decide(UINT vk) const {
             d.ch = letter;
             return d;
         }
-        // In Chinese mode, punctuation keys should stay Chinese even after the previous word was
-        // committed. Shift+number/OEM keys give the common full-width alternatives.
-        if (!letter) {
-            std::wstring punct;
-            if (MapPunctuation(vk, shift, punct)) {
-                d.action = Action::Punct;
-                d.punct = punct;
-                return d;
-            }
-        }
         return d;
     }
 
     if (letter) { d.action = Action::AppendLetter; d.ch = letter; return d; }
     if (vk == VK_BACK) { d.action = Action::Backspace; return d; }
-    if (vk == VK_SPACE || vk == VK_TAB) { d.action = Action::Commit; return d; }
-    if (vk == VK_RETURN) { d.action = Action::CommitRaw; return d; }
+    if (vk == VK_SPACE || vk == VK_RETURN || vk == VK_TAB) { d.action = Action::Commit; return d; }
     if (vk == VK_ESCAPE) { d.action = Action::Cancel; return d; }
 
     if (vk >= '1' && vk <= '9') {
@@ -896,10 +885,6 @@ void TextService::Execute(ITfContext* ctx, const Decision& d) {
             RecomputeCandidates();
             UpdatePreeditRequest(ctx);
         }
-        break;
-    case Action::CommitRaw:
-        if (!composition_) break;
-        CommitFinalRequest(ctx, input_);
         break;
     case Action::Commit:
         CommitRequest(ctx, sel_);

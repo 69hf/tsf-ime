@@ -316,7 +316,11 @@ void HandleConnection(HANDLE pipe) {
 
 bool AcquireSingleInstance(const std::wstring& instance, HANDLE& mutexOut) {
     mutexOut = nullptr;
-    const std::wstring name = L"Local\\TsfIMEEngine." + instance;
+    // Include the session so a new-build engine can coexist with a surviving legacy engine during
+    // an in-place update; neither build can then claim the other's single-instance mutex.
+    DWORD session = 0;
+    ProcessIdToSessionId(GetCurrentProcessId(), &session);
+    const std::wstring name = L"Local\\TsfIMEEngine.s" + std::to_wstring(session) + L"." + instance;
     // A replaced engine may still be exiting; wait briefly for the old instance to release
     // the name so the fresh engine can take over without a failed request.
     for (int i = 0; i < 20; ++i) {

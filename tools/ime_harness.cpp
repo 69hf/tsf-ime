@@ -3,11 +3,13 @@
 // types real keystrokes with SendInput, reads the resulting text back and
 // captures screenshots (BMP, whole screen including topmost popups).
 //
-// Usage: ime_harness.exe [--ai] [--caps] [--proofread]
+// Usage: ime_harness.exe [--ai] [--caps] [--proofread] [--keys]
 //   --ai : after typing, wait for the AI suggestion popup (expects a mock or real
 //          OpenAI-compatible server at the configured endpoint) and press Tab.
 //   --proofread : put a known homophone typo in the edit box, press F8, wait for the
 //          "纠错" suggestion, press Tab, and verify the replaced text.
+//   --keys : verify Enter commits the selected candidate, punctuation while composing yields
+//          Chinese punctuation, and punctuation while idle stays ASCII.
 #include <windows.h>
 #include <objbase.h>
 #include <initguid.h>
@@ -37,6 +39,7 @@ static bool g_capsTest = false;
 static int g_capsInitial = -1;
 static bool g_capsTouched = false;
 static bool g_proofread = false;
+static bool g_keysTest = false;
 static const std::wstring g_proofInput = L"我明天去核算检测";
 static const std::wstring g_proofExpected = L"我明天去核酸检测";
 
@@ -337,6 +340,14 @@ static void AddWait(int ticks) { Act a; a.type = ActType::Wait; a.ticks = ticks;
 static void AddCapture(const wchar_t* name) { Act a; a.type = ActType::Capture; a.name = name; g_script.push_back(a); }
 
 static void BuildScript(bool ai) {
+    if (g_keysTest) {
+        AddKeys(L"nihao"); AddKey(VK_RETURN);
+        AddKeys(L"pengyou"); AddKey(VK_SPACE);
+        AddKey(VK_OEM_COMMA);
+        AddKeys(L"diannao"); AddKey(VK_OEM_COMMA);
+        AddWait(3);
+        return;
+    }
     if (g_proofread) {
         AddWait(6);
         AddKey(VK_F8);
@@ -350,7 +361,7 @@ static void BuildScript(bool ai) {
     AddKeys(L"nihao"); AddCapture(L"shot_preedit.bmp"); AddKey(VK_SPACE);
     AddKeys(L"women"); AddKey(VK_SPACE);
     AddKeys(L"xihuan"); AddKey(VK_SPACE);
-    AddKeys(L"zhongguo"); AddKey(VK_SPACE);
+    AddKeys(L"pengyou"); AddKey(VK_SPACE);
     // Phase 2: sentence conversion: whole pinyin + Space commits the whole sentence.
     AddKeys(L"womenyiqiquchifan"); AddKey(VK_SPACE);
     AddKeys(L"woxihuanni"); AddKey(VK_SPACE);
@@ -430,6 +441,7 @@ int APIENTRY wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR lpCmdLine, int) {
     const bool ai = (lpCmdLine && wcsstr(lpCmdLine, L"--ai") != nullptr);
     const bool capsWanted = (lpCmdLine && wcsstr(lpCmdLine, L"--caps") != nullptr);
     g_proofread = (lpCmdLine && wcsstr(lpCmdLine, L"--proofread") != nullptr);
+    g_keysTest = (lpCmdLine && wcsstr(lpCmdLine, L"--keys") != nullptr);
     g_capsInitial = CapsOn() ? 1 : 0;
     g_capsTest = capsWanted && g_capsInitial == 0; // only test when Caps Lock starts off
     SetProcessDPIAware();
@@ -439,9 +451,10 @@ int APIENTRY wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR lpCmdLine, int) {
     g_dir = ExeDir();
 
     g_ai = ai;
-    g_base = L"你好我们喜欢中国我们一起去吃饭我喜欢你hello 你好A";
+    g_base = L"你好我们喜欢朋友我们一起去吃饭我喜欢你hello 你好A";
     if (g_capsTest) g_base += L"ABC"; // Caps Lock scenario: abc must come out as ABC
     g_expected = g_base;
+    if (g_keysTest) { g_base = L"你好朋友,电脑，"; g_expected = g_base; }
     if (g_proofread) { g_base = g_proofInput; g_expected = g_proofExpected; }
     if (ai) g_base += L"";
 
