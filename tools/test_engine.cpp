@@ -164,6 +164,8 @@ static int RunSelfTest(PinyinEngine& eng, const std::wstring& reportPath) {
     Check(top(L"zaiganma") == L"在干嘛", L"three-syllable sentence: zaiganma -> 在干嘛");
     Check(top(L"woshishui") == L"我是谁", L"three-syllable sentence: woshishui -> 我是谁");
     Check(top(L"shiyanhou") == L"实验后", L"three-syllable sentence: shiyanhou -> 实验后");
+    Check(top(L"nihai") == L"你还", L"auto phrase exact match: nihai -> 你还");
+    Check(top(L"nengbuneng") == L"能不能", L"auto phrase exact match: nengbuneng -> 能不能");
     // User dictionary: a learned word is persisted and becomes the top candidate for its pinyin.
     {
         std::wstring dir = reportPath;

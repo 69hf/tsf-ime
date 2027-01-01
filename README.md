@@ -21,7 +21,7 @@
 - **11 类行业词库**：医学、计算机、法律、财经、汽车、食物、动物、地名、历史名人、诗词、成语，共 153,675 条，来自清华 THUOCL（MIT）；可在「行业词库」窗口按需勾选，下一次输入即热载。
 - **设置与托盘**：接口协议、地址、Key、模型、字号、AI 开关等都有图形界面；托盘常驻，改模型/词库/字号不用重开应用。
 
-基础词库共 134,972 条（单字多音 + 短语 + jieba 词频补全 + 71 条常用口语搭配，含 5–16 字长词，例如 `tuoyanghetanghesuan` → 脱氧核糖核酸）。常用口语搭配包括「我是、我的、我要、我想、好的、这是、那是、在干嘛、怎么回事」等，用来补上整词词库缺的日常高频说法；例如 `woshi` 首选「我是」，`woyao` 首选「我要」，`zaiganma` 首选「在干嘛」。
+基础词库共 138,360 条（单字多音 + 短语 + jieba 词频补全 + 常用日常搭配，含 5–16 字长词，例如 `tuoyanghetanghesuan` → 脱氧核糖核酸）。日常搭配包括 71 条手工精选（我是、我的、我要、我想、好的、这是、在干嘛等）和 3,388 条从 Tatoeba 普通话句子统计出的高频短语；例如 `woshi` 首选「我是」，`woyao` 首选「我要」，`zaiganma` 首选「在干嘛」。Tatoeba 统计短语只参与整词/整句候选，不参与前缀补全，所以 `niha` 仍先给「你好」、`nengbu` 仍先给「能」；来源和许可见 [NOTICE.md](NOTICE.md)。
 
 | AI 续写提示条 | 行业词库管理 |
 |---|---|
@@ -148,7 +148,8 @@ src/
   engine/ai/    配置、提示词、四种协议、WinHTTP、续写与校对
 tools/          Python 数据工具、C++ 测试、PowerShell 设置/托盘/词库窗口
 data/           基础词库、行业词库包、英文保护表及许可
-  common_phrases.tsv  常用口语补充词（项目自有，构建时合并进基础词库）
+common_phrases.tsv  常用口语补充词（项目自有，构建时合并进基础词库）
+  common_phrases_auto.tsv  Tatoeba 句子统计的高频短语（CC BY 2.0 FR，仅做整词候选）
 assets/         图标
 docs/           README 使用的截图
 licenses/       第三方词库/数据许可全文
@@ -186,4 +187,5 @@ config.example.ini  配置示例
 - [jieba](https://github.com/fxsjy/jieba)（MIT）— 词频
 - [pinyin-data](https://github.com/mozillazg/pinyin-data)、[phrase-pinyin-data](https://github.com/mozillazg/phrase-pinyin-data)（MIT）— 拼音数据
 - [dwyl/english-words](https://github.com/dwyl/english-words)（Unlicense）— 英文保护表
+- [Tatoeba](https://tatoeba.org/)（CC BY 2.0 FR）— 常用短语频次统计
 - Microsoft SampleIME（MIT）— TSF 接口参考

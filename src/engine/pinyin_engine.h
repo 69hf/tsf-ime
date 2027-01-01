@@ -8,6 +8,9 @@ struct DictEntry {
     std::wstring pinyin;
     std::wstring word;
     int weight = 0;
+    // Auto-extracted phrases are exact-match/DP units only; they must not hijack partial pinyin
+    // input or abbreviation candidates (e.g. niha should still offer 你好 before 你还).
+    bool prefixable = true;
 };
 
 // Built-in dictionary + query logic. Sentence conversion lives in sentence_decoder,

@@ -80,13 +80,19 @@ bool PinyinEngine::LoadFromText(const std::wstring& text) {
         size_t t1 = line.find(L'\t');
         if (t1 == std::wstring::npos) continue;
         size_t t2 = line.find(L'\t', t1 + 1);
+        size_t t3 = (t2 == std::wstring::npos) ? std::wstring::npos : line.find(L'\t', t2 + 1);
         std::wstring py = line.substr(0, t1);
         std::wstring word = line.substr(t1 + 1, (t2 == std::wstring::npos ? line.size() : t2) - t1 - 1);
         int weight = 1;
-        if (t2 != std::wstring::npos) { try { weight = std::stoi(line.substr(t2 + 1)); } catch (...) { weight = 1; } }
+        if (t2 != std::wstring::npos) { try { weight = std::stoi(line.substr(t2 + 1, (t3 == std::wstring::npos ? line.size() : t3) - t2 - 1)); } catch (...) { weight = 1; } }
+        bool prefixable = true;
+        if (t3 != std::wstring::npos) {
+            const std::wstring flag = TrimWide(line.substr(t3 + 1));
+            if (flag == L"np" || flag == L"auto") prefixable = false;
+        }
         py = ToLowerAscii(py);
         if (!IsLowerAsciiPinyin(py) || word.empty()) continue;
-        entries_.push_back(DictEntry{ py, word, weight });
+        entries_.push_back(DictEntry{ py, word, weight, prefixable });
     }
     std::sort(entries_.begin(), entries_.end(), [](const DictEntry& a, const DictEntry& b) {
         if (a.pinyin != b.pinyin) return a.pinyin < b.pinyin;
@@ -217,6 +223,7 @@ void PinyinEngine::EnsureInitials() {
     std::unordered_map<std::wstring, std::wstring> cache;
     for (size_t idx = 0; idx < entries_.size(); ++idx) {
         const DictEntry& e = entries_[idx];
+        if (!e.prefixable) continue;
         const size_t need = e.word.size();
         if (need < 2 || need > 8) continue;
         auto itC = cache.find(e.pinyin);
@@ -312,7 +319,7 @@ std::vector<Candidate> PinyinEngine::Query(const std::wstring& input, size_t max
             if (it2->size() == input.size()) continue;
             const auto& rg = ranges_[(size_t)(it2 - pinyins_.begin())];
             for (size_t k = rg.first; k < rg.second; ++k) {
-                if (entries_[k].weight < kMinPrefixCompletionWeight) continue;
+                if (!entries_[k].prefixable || entries_[k].weight < kMinPrefixCompletionWeight) continue;
                 cands.emplace_back(entries_[k].weight, k);
             }
         }
@@ -364,7 +371,11 @@ std::vector<Candidate> PinyinEngine::Query(const std::wstring& input, size_t max
         if (it3 != pinyins_.end() && *it3 == prefix) {
             const auto& rg = ranges_[(size_t)(it3 - pinyins_.begin())];
             size_t take = 0;
-            for (size_t k = rg.first; k < rg.second && out.size() < maxCount && take < 12; ++k, ++take) addWord(entries_[k], i, 2);
+            for (size_t k = rg.first; k < rg.second && out.size() < maxCount && take < 12; ++k) {
+                if (!entries_[k].prefixable) continue;
+                addWord(entries_[k], i, 2);
+                ++take;
+            }
         }
     }
     // 6) No full-pinyin candidates at all (e.g. repeated same letters such as ss/dd/zz):
@@ -391,7 +402,7 @@ std::vector<Candidate> PinyinEngine::Query(const std::wstring& input, size_t max
                 if (it3->compare(0, prefix.size(), prefix) != 0) break;
                 const auto& rg = ranges_[(size_t)(it3 - pinyins_.begin())];
                 for (size_t k = rg.first; k < rg.second; ++k) {
-                    if (entries_[k].weight < kMinPrefixCompletionWeight) continue;
+                    if (!entries_[k].prefixable || entries_[k].weight < kMinPrefixCompletionWeight) continue;
                     cands.emplace_back(entries_[k].weight, k);
                 }
             }

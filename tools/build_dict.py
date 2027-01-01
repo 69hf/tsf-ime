@@ -129,9 +129,14 @@ def main():
 
     # 4) curated everyday conversational phrases (our own MIT-licensed seed). Add missing entries
     # and upgrade existing weights, but never lower a weight that jieba gave us.
-    seed_path = os.path.join(os.path.dirname(OUT), "common_phrases.tsv")
     seed_added = seed_upgraded = 0
-    if os.path.exists(seed_path):
+    non_prefix = set()
+    seed_files = [os.path.join(os.path.dirname(OUT), "common_phrases.tsv"),
+                  os.path.join(os.path.dirname(OUT), "common_phrases_auto.tsv")]
+    for seed_path in seed_files:
+        if not os.path.exists(seed_path):
+            continue
+        auto_only = seed_path.endswith("common_phrases_auto.tsv")
         index = {(py, word): i for i, (py, word, wt) in enumerate(entries)}
         for ln in io.open(seed_path, encoding="utf-8"):
             ln = ln.strip()
@@ -159,6 +164,8 @@ def main():
                 index[key] = len(entries)
                 entries.append((py, word, wt))
                 seed_added += 1
+                if auto_only:
+                    non_prefix.add(key)
     print("seed phrases added", seed_added, "upgraded", seed_upgraded)
 
     entries.sort(key=lambda e: (e[0], -e[2], e[1]))
@@ -168,7 +175,10 @@ def main():
     tmp = OUT + '.tmp'
     with io.open(tmp, "w", encoding="utf-8", newline="\n") as f:
         for py, w, wt in entries:
-            f.write("%s\t%s\t%d\n" % (py, w, wt))
+            if (py, w) in non_prefix:
+                f.write("%s\t%s\t%d\tnp\n" % (py, w, wt))
+            else:
+                f.write("%s\t%s\t%d\n" % (py, w, wt))
     os.replace(tmp, OUT)
     size = os.path.getsize(OUT)
     print("entries", len(entries), "derived", derived, "dict bytes", size)

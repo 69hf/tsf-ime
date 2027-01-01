@@ -30,3 +30,10 @@ TsfIME 项目代码使用 MIT License，见 `LICENSE`。以下第三方数据/�
 
 - 用途：TSF 接口和注册方式的参考资料；本仓库不包含其源代码。
 - 许可：MIT；项目：https://github.com/microsoft/Windows-classic-samples/tree/main/Samples/Win7Samples/winui/ime/samples
+
+## Tatoeba（普通话例句，用于自动短语统计）
+
+- 项目：https://tatoeba.org/ ，导出文件：`cmn_sentences.tsv.bz2`（https://downloads.tatoeba.org/exports/per_language/cmn/cmn_sentences.tsv.bz2）
+- 用途：`data/common_phrases_auto.tsv` 中的高频短语由 Tatoeba 普通话句子经繁体转简体、分词、n-gram 频次统计生成；不保存、不重分发完整句子。
+- 许可：Creative Commons Attribution 2.0 France（CC BY 2.0 FR），https://creativecommons.org/licenses/by/2.0/fr/ 。详见 `data/TATOEBA-NOTICE.txt`。
+- 生成脚本：`tools/build_common_phrases.py`。

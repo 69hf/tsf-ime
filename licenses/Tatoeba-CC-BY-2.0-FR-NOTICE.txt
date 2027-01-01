@@ -1,0 +1,15 @@
+Tatoeba — Mandarin Chinese sentence export
+==========================================
+
+Source: https://tatoeba.org/
+Export: https://downloads.tatoeba.org/exports/per_language/cmn/cmn_sentences.tsv.bz2
+License: Creative Commons Attribution 2.0 France (CC BY 2.0 FR)
+License URL: https://creativecommons.org/licenses/by/2.0/fr/
+
+TsfIME derives word/phrase frequency statistics from this corpus to build
+data/common_phrases_auto.tsv. The sentences were converted from Traditional to
+Simplified Chinese, segmented, and aggregated into n-gram counts; no full
+source sentences are stored or redistributed. The generated phrase list is
+produced by tools/build_common_phrases.py.
+
+Attribution: Tatoeba contributors, https://tatoeba.org/ (CC BY 2.0 FR).
