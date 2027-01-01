@@ -1,0 +1,12 @@
+#include "ime_common.h"
+
+HINSTANCE g_hInst = nullptr;
+
+// CLSID of the text service: {D3B5D1A0-6C1F-4E3A-9B2D-5A7C8E4F1A01}
+const CLSID g_clsidTextService = { 0xd3b5d1a0, 0x6c1f, 0x4e3a, { 0x9b, 0x2d, 0x5a, 0x7c, 0x8e, 0x4f, 0x1a, 0x01 } };
+// Input profile GUID: {D3B5D1A0-6C1F-4E3A-9B2D-5A7C8E4F1A02}
+const GUID g_guidProfile = { 0xd3b5d1a0, 0x6c1f, 0x4e3a, { 0x9b, 0x2d, 0x5a, 0x7c, 0x8e, 0x4f, 0x1a, 0x02 } };
+// Display attribute GUID: {D3B5D1A0-6C1F-4E3A-9B2D-5A7C8E4F1A03}
+const GUID g_guidDisplayAttrInput = { 0xd3b5d1a0, 0x6c1f, 0x4e3a, { 0x9b, 0x2d, 0x5a, 0x7c, 0x8e, 0x4f, 0x1a, 0x03 } };
+
+const wchar_t* const kServiceDesc = L"TsfIME";

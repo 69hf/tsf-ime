@@ -1,0 +1,27 @@
+# local build outputs and runtime data
+build/
+dist/
+_data_src/
+_ref/
+_archive/
+_dl/
+*.zip
+
+# logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Python caches
+__pycache__/
+*.pyc
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vs/
+.vscode/
+# test-generated files at repo root
+completion_request.json
+completion_real.txt
+mock_llm_last_request.json
